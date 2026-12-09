@@ -638,7 +638,8 @@ function [eD,Ts] = corePower(powercurveo,F)
             for f = 1 : nFactors
                 randg = randv{f};
                 if ordinal(f)
-                    powercurveo.factors{f}.matrix = randg(N,M); 
+                    [~,indx] = sort(D(:,powercurveo.factors{f}.Dvars));
+                    powercurveo.factors{f}.matrix(indx,:) = sort(randg(N,1))*ones(1,M); 
                     powercurveo.factors{f}.matrix = sqrt(N)*powercurveo.factors{f}.matrix/norm(powercurveo.factors{f}.matrix,'fro');   
                 else 
                     powercurveo.factors{f}.matrix = randg(powercurveo.nLevels(f),M);
@@ -661,14 +662,23 @@ function [eD,Ts] = corePower(powercurveo,F)
 
             for i = 1 : nInteractions
                 randg = randv{nFactors+i};
-                mati = randg(prod(powercurveo.nLevels(powercurveo.interactions{i}.factors)),M);
-                mati = sqrt(size(mati,1))*mati/norm(mati,'fro'); 
-                Fi = F(:,powercurveo.interactions{i}.factors);
+                dfs = find(~ordinal(powercurveo.interactions{i}.factors));
+                mati = randg(prod(powercurveo.n_levels(powercurveo.interactions{i}.factors(dfs))),M);
+                mati = sqrt(size(mati,1))*mati/norm(mati,'fro');
+                Fi = F(:,powercurveo.interactions{i}.factors(dfs));
                 powercurveo.interactions{i}.matrix = [];
                 uF = unique(Fi,'rows');
                 for n = 1: size(uF,1)
                     ind = find(ismember(Fi, uF(n,:), 'rows'));
                     powercurveo.interactions{i}.matrix(ind,:) = ones(length(ind),1)*mati(n,:);
+                end
+                for f = 1:length(powercurveo.interactions{i}.factors)
+                    if ordinal(powercurveo.interactions{i}.factors(f)) % If ordinal, the interaction is a multiplication
+                        [~,indx] = sort(D(:,powercurveo.factors{powercurveo.interactions{i}.factors(f)}.Dvars));
+                        mato(indx,:) = sort(randg(N,1))*ones(1,M);
+                        mato= sqrt(N)*mato/norm(mato(indx,:),'fro');
+                        powercurveo.interactions{i}.matrix =  powercurveo.interactions{i}.matrix.*mato;
+                    end
                 end
             end
         end
@@ -763,7 +773,8 @@ function [eD,Ts] = corePower(powercurveo,F)
                 for f = 1 : nFactors
                     randg = randv{f};
                     if ordinal(f)
-                        powercurveo.factors{f}.matrix = randg(N,M);
+                        [~,indx] = sort(D(:,powercurveo.factors{f}.Dvars));
+                        powercurveo.factors{f}.matrix(indx,:) = sort(randg(N,1))*ones(1,M);
                         powercurveo.factors{f}.matrix = sqrt(N)*powercurveo.factors{f}.matrix/norm(powercurveo.factors{f}.matrix,'fro');
                     else
                         powercurveo.factors{f}.matrix = randg(powercurveo.nLevels(f),M);
@@ -783,17 +794,26 @@ function [eD,Ts] = corePower(powercurveo,F)
                         end
                     end
                 end
-                
+         
                 for i = 1 : nInteractions
                     randg = randv{nFactors+i};
-                    mati = randg(prod(powercurveo.nLevels(powercurveo.interactions{i}.factors)),M);
-                    mati = sqrt(size(mati,1))*mati/norm(mati,'fro'); 
-                    Fi = F(:,powercurveo.interactions{i}.factors);
+                    dfs = find(~ordinal(powercurveo.interactions{i}.factors));
+                    mati = randg(prod(powercurveo.n_levels(powercurveo.interactions{i}.factors(dfs))),M);
+                    mati = sqrt(size(mati,1))*mati/norm(mati,'fro');
+                    Fi = F(:,powercurveo.interactions{i}.factors(dfs));
                     powercurveo.interactions{i}.matrix = [];
                     uF = unique(Fi,'rows');
                     for n = 1: size(uF,1)
                         ind = find(ismember(Fi, uF(n,:), 'rows'));
                         powercurveo.interactions{i}.matrix(ind,:) = ones(length(ind),1)*mati(n,:);
+                    end
+                    for f = 1:length(powercurveo.interactions{i}.factors)
+                        if ordinal(powercurveo.interactions{i}.factors(f)) % If ordinal, the interaction is a multiplication
+                            [~,indx] = sort(D(:,powercurveo.factors{powercurveo.interactions{i}.factors(f)}.Dvars));
+                            mato(indx,:) = sort(randg(N,1))*ones(1,M);
+                            mato= sqrt(N)*mato/norm(mato(indx,:),'fro');
+                            powercurveo.interactions{i}.matrix =  powercurveo.interactions{i}.matrix.*mato;
+                        end
                     end
                 end
             else
