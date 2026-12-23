@@ -50,7 +50,7 @@ function model = kernelpls(xcs,ycs,varargin)
 %
 %
 % coded by: Jose Camacho (josecamacho@ugr.es)
-% last modification: 21/Aug/2026
+% last modification: 22/Dec/2026
 % Dependencies: Matlab R2024b, MEDA v1.15
 %
 % Copyright (C) 2026  University of Granada, Granada
@@ -117,7 +117,7 @@ for i=1:A
         W(:,i) = XY; 
     else 
         [C,D] = eig(XY'*XY); 
-        q = C(:,diag(D)==max(diag(D))); 
+        q = C(:,find(diag(D)==max(diag(D)),1)); 
         W(:,i)=(XY*q); 
     end
     W(:,i) = W(:,i)/sqrt(W(:,i)'*W(:,i)); 
