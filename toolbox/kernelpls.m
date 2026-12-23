@@ -141,7 +141,8 @@ R = W*pinv(P'*W);
 
 beta = R*Q';
 
-model.var = trace(xcs'*xcs);
+x = xcs(:);
+model.var = x'*x;
 model.lvs = 1:size(P,2);
 model.loads = P;
 model.yloads = Q;
